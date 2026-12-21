@@ -79,7 +79,7 @@ INSERT INTO student (student_no, name, gender, class_name, password) VALUES
 ('S2026009', '郑一', '女', '软件2602', '123456'),
 ('S2026010', '王二', '男', '软件2602', '123456');
 
--- JavaEE 程序设计成绩（全部录入，含不及格数据，便于演示平均分与及格率）
+-- JavaEE 程序设计成绩（10 人全部录入，8 人及格）
 INSERT INTO score (student_id, course_id, teacher_id, score) VALUES
 (1, 1, 1, 88.5),
 (2, 1, 1, 92.0),
@@ -92,10 +92,28 @@ INSERT INTO score (student_id, course_id, teacher_id, score) VALUES
 (9, 1, 1, 73.0),
 (10, 1, 1, 81.5);
 
--- 数据结构成绩（部分录入，演示按课程查询与统计）
+-- 数据结构成绩（10 人全部录入，9 人及格）
 INSERT INTO score (student_id, course_id, teacher_id, score) VALUES
 (1, 2, 1, 79.0),
 (2, 2, 1, 68.5),
 (3, 2, 1, 91.0),
 (4, 2, 1, 55.5),
-(5, 2, 1, 83.0);
+(5, 2, 1, 83.0),
+(6, 2, 1, 72.0),
+(7, 2, 1, 86.5),
+(8, 2, 1, 61.0),
+(9, 2, 1, 78.0),
+(10, 2, 1, 67.5);
+
+-- 数据库原理成绩（10 人全部录入，9 人及格）
+INSERT INTO score (student_id, course_id, teacher_id, score) VALUES
+(1, 3, 1, 82.0),
+(2, 3, 1, 75.5),
+(3, 3, 1, 88.0),
+(4, 3, 1, 62.0),
+(5, 3, 1, 91.5),
+(6, 3, 1, 70.0),
+(7, 3, 1, 84.5),
+(8, 3, 1, 58.0),
+(9, 3, 1, 79.5),
+(10, 3, 1, 66.0);
