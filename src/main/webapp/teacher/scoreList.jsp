@@ -15,13 +15,40 @@
                 <option value="${c.id}" <c:if test="${c.id == filterCourseId}">selected</c:if>>${c.courseName}</option>
             </c:forEach>
         </select>
+        <select name="className">
+            <option value="">全部班级</option>
+            <c:forEach items="${classes}" var="cls">
+                <option value="${cls}" <c:if test="${cls == className}">selected</c:if>>${cls}</option>
+            </c:forEach>
+        </select>
         <input type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="输入学号或姓名搜索">
         <input type="hidden" name="size" value="${size}">
         <input type="hidden" name="sort" value="${sort}">
         <input type="hidden" name="dir" value="${dir}">
         <button type="submit" class="btn">查询</button>
+        <a class="btn btn-light" href="${pageContext.request.contextPath}/scoreList.action">重置</a>
         <a class="btn btn-light" href="${pageContext.request.contextPath}/scoreAdd.action">+ 录入成绩</a>
     </form>
+
+    <div class="summary">
+        <span>筛选结果：<b>${total}</b> 条</span>
+        <span>平均分：<b><c:choose><c:when test="${total > 0}">${avgScore}</c:when><c:otherwise>-</c:otherwise></c:choose></b></span>
+        <span>及格率：<b><c:choose><c:when test="${total > 0}">${passRate}%</c:when><c:otherwise>-</c:otherwise></c:choose></b></span>
+        <span class="hint">当前条件：
+            <c:choose>
+                <c:when test="${filterCourseId > 0}">
+                    <c:forEach items="${courses}" var="c"><c:if test="${c.id == filterCourseId}">${c.courseName}</c:if></c:forEach>
+                </c:when>
+                <c:otherwise>全部课程</c:otherwise>
+            </c:choose>
+            ·
+            <c:choose>
+                <c:when test="${not empty className}">${className}</c:when>
+                <c:otherwise>全部班级</c:otherwise>
+            </c:choose>
+            <c:if test="${not empty keyword}"> · 关键字「<c:out value='${keyword}'/>」</c:if>
+        </span>
+    </div>
 
     <table>
         <thead>
@@ -29,6 +56,7 @@
             <th>
                 <c:url var="uNo" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="studentNo"/>
@@ -39,6 +67,7 @@
             <th>
                 <c:url var="uName" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="studentName"/>
@@ -49,6 +78,7 @@
             <th>
                 <c:url var="uClass" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="className"/>
@@ -59,6 +89,7 @@
             <th>
                 <c:url var="uCourse" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="courseName"/>
@@ -69,6 +100,7 @@
             <th>
                 <c:url var="uScore" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="score"/>
@@ -81,6 +113,7 @@
             <th>
                 <c:url var="uTime" value="/scoreList.action">
                     <c:param name="filterCourseId" value="${filterCourseId}"/>
+                    <c:param name="className" value="${className}"/>
                     <c:param name="keyword" value="${keyword}"/>
                     <c:param name="size" value="${size}"/>
                     <c:param name="sort" value="updatedAt"/>
@@ -121,7 +154,7 @@
         </c:forEach>
         <c:if test="${empty scores}">
             <tr>
-                <td colspan="9" class="empty">暂无成绩数据</td>
+                <td colspan="9" class="empty">暂无成绩数据，请调整筛选条件或先录入成绩</td>
             </tr>
         </c:if>
         </tbody>
@@ -133,6 +166,7 @@
         <span class="pager-links">
             <c:url var="pFirst" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="size" value="${size}"/>
                 <c:param name="sort" value="${sort}"/>
@@ -141,6 +175,7 @@
             </c:url>
             <c:url var="pPrev" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="size" value="${size}"/>
                 <c:param name="sort" value="${sort}"/>
@@ -149,6 +184,7 @@
             </c:url>
             <c:url var="pNext" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="size" value="${size}"/>
                 <c:param name="sort" value="${sort}"/>
@@ -157,6 +193,7 @@
             </c:url>
             <c:url var="pLast" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="size" value="${size}"/>
                 <c:param name="sort" value="${sort}"/>
@@ -174,6 +211,7 @@
             每页
             <c:url var="sz10" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="sort" value="${sort}"/>
                 <c:param name="dir" value="${dir}"/>
@@ -181,6 +219,7 @@
             </c:url>
             <c:url var="sz20" value="/scoreList.action">
                 <c:param name="filterCourseId" value="${filterCourseId}"/>
+                <c:param name="className" value="${className}"/>
                 <c:param name="keyword" value="${keyword}"/>
                 <c:param name="sort" value="${sort}"/>
                 <c:param name="dir" value="${dir}"/>
@@ -190,6 +229,19 @@
             <a class="size ${size == 20 ? 'on' : ''}" href="${sz20}">20</a>
             条
         </span>
+
+        <form class="pager-jump" action="${pageContext.request.contextPath}/scoreList.action" method="get">
+            <input type="hidden" name="filterCourseId" value="${filterCourseId}">
+            <input type="hidden" name="className" value="<c:out value='${className}'/>">
+            <input type="hidden" name="keyword" value="<c:out value='${keyword}'/>">
+            <input type="hidden" name="size" value="${size}">
+            <input type="hidden" name="sort" value="${sort}">
+            <input type="hidden" name="dir" value="${dir}">
+            跳至
+            <input type="number" name="page" min="1" max="${totalPages}" value="${page}">
+            页
+            <button type="submit" class="btn btn-sm btn-light">确定</button>
+        </form>
     </div>
 </div>
 

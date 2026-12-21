@@ -1,7 +1,7 @@
 -- =====================================================
 -- 班级学生成绩管理系统 数据库初始化脚本
 -- 技术栈：Struts2 + JSP + JDBC + MySQL 8.0
--- 使用方法：mysql -uroot -p < sql/init.sql
+-- 使用方法：mysql -uroot -p < db/init.sql
 -- =====================================================
 
 DROP DATABASE IF EXISTS grade_management;

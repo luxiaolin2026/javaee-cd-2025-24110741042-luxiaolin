@@ -33,6 +33,8 @@ public class ScoreAction extends ActionSupport implements Preparable {
     private int filterCourseId;
     /** 列表筛选：学号或姓名关键字 */
     private String keyword;
+    /** 列表筛选：班级名称，空表示全部 */
+    private String className;
     /** 分页：当前页码，从 1 开始 */
     private int page = 1;
     /** 分页：每页条数，只允许 10 / 20 */
@@ -46,9 +48,14 @@ public class ScoreAction extends ActionSupport implements Preparable {
     private List<Student> students;
     private List<Course> courses;
     private List<CourseStat> stats;
+    /** 班级筛选下拉数据 */
+    private List<String> classes;
     /** 分页统计 */
     private int total;
     private int totalPages = 1;
+    /** 当前筛选结果的汇总：平均分、及格率 */
+    private double avgScore;
+    private double passRate;
 
     /**
      * 无公共准备工作
@@ -83,7 +90,7 @@ public class ScoreAction extends ActionSupport implements Preparable {
         if (size != 10 && size != 20) {
             size = 10;
         }
-        total = scoreDao.count(filterCourseId, keyword);
+        total = scoreDao.count(filterCourseId, keyword, className);
         totalPages = total == 0 ? 1 : (total + size - 1) / size;
         if (page < 1) {
             page = 1;
@@ -92,8 +99,12 @@ public class ScoreAction extends ActionSupport implements Preparable {
             page = totalPages;
         }
 
-        scores = scoreDao.findPage(filterCourseId, keyword, sort, dir, (page - 1) * size, size);
+        scores = scoreDao.findPage(filterCourseId, keyword, className, sort, dir, (page - 1) * size, size);
         courses = courseDao.findAll();
+        classes = studentDao.findAllClasses();
+        double[] sum = scoreDao.summary(filterCourseId, keyword, className);
+        avgScore = sum[0];
+        passRate = sum[1];
         return SUCCESS;
     }
 
@@ -264,6 +275,26 @@ public class ScoreAction extends ActionSupport implements Preparable {
 
     public int getTotalPages() {
         return totalPages;
+    }
+
+    public String getClassName() {
+        return className;
+    }
+
+    public void setClassName(String className) {
+        this.className = className;
+    }
+
+    public List<String> getClasses() {
+        return classes;
+    }
+
+    public double getAvgScore() {
+        return avgScore;
+    }
+
+    public double getPassRate() {
+        return passRate;
     }
 
     public List<Score> getScores() {

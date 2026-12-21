@@ -51,11 +51,15 @@ public class ScoreDao {
     }
 
     /** 拼接筛选条件，参数按顺序放入 params */
-    private static String buildWhere(int courseId, String keyword, List<Object> params) {
+    private static String buildWhere(int courseId, String keyword, String className, List<Object> params) {
         StringBuilder where = new StringBuilder("WHERE 1 = 1 ");
         if (courseId > 0) {
             where.append("AND s.course_id = ? ");
             params.add(courseId);
+        }
+        if (className != null && !className.trim().isEmpty()) {
+            where.append("AND st.class_name = ? ");
+            params.add(className.trim());
         }
         if (keyword != null && !keyword.trim().isEmpty()) {
             where.append("AND (st.student_no LIKE ? OR st.name LIKE ?) ");
@@ -69,12 +73,12 @@ public class ScoreDao {
     /**
      * 统计符合条件的成绩条数（分页用）
      */
-    public int count(int courseId, String keyword) {
+    public int count(int courseId, String keyword, String className) {
         List<Object> params = new ArrayList<>();
         String sql = "SELECT COUNT(*) FROM score s "
                 + "JOIN student st ON s.student_id = st.id "
                 + "JOIN course c ON s.course_id = c.id "
-                + buildWhere(courseId, keyword, params);
+                + buildWhere(courseId, keyword, className, params);
 
         Connection conn = null;
         PreparedStatement ps = null;
@@ -95,6 +99,43 @@ public class ScoreDao {
     }
 
     /**
+     * 汇总当前筛选结果：返回 [平均分, 及格率]，无数据时返回 [0, 0]
+     */
+    public double[] summary(int courseId, String keyword, String className) {
+        List<Object> params = new ArrayList<>();
+        String sql = "SELECT IFNULL(ROUND(AVG(s.score), 1), 0) AS avg_score, "
+                + "SUM(CASE WHEN s.score >= 60 THEN 1 ELSE 0 END) AS pass_cnt "
+                + "FROM score s "
+                + "JOIN student st ON s.student_id = st.id "
+                + "JOIN course c ON s.course_id = c.id "
+                + buildWhere(courseId, keyword, className, params);
+
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                double avg = rs.getDouble("avg_score");
+                int pass = rs.getInt("pass_cnt");
+                int total = count(courseId, keyword, className);
+                double rate = total == 0 ? 0.0 : Math.round(pass * 1000.0 / total) / 10.0;
+                return new double[]{avg, rate};
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("汇总成绩失败：" + e.getMessage(), e);
+        } finally {
+            DBUtil.close(conn, ps, rs);
+        }
+        return new double[]{0, 0};
+    }
+
+    /**
      * 分页 + 排序查询成绩列表
      *
      * @param courseId 课程ID，0 表示全部
@@ -104,10 +145,10 @@ public class ScoreDao {
      * @param offset   起始行
      * @param limit    每页条数
      */
-    public List<Score> findPage(int courseId, String keyword, String sort, String dir, int offset, int limit) {
+    public List<Score> findPage(int courseId, String keyword, String className, String sort, String dir, int offset, int limit) {
         List<Object> params = new ArrayList<>();
         StringBuilder sql = new StringBuilder(BASE_SELECT);
-        sql.append(buildWhere(courseId, keyword, params));
+        sql.append(buildWhere(courseId, keyword, className, params));
 
         String column = sortColumn(sort);
         if (column == null) {

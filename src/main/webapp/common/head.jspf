@@ -87,6 +87,29 @@
             color: #4a5a72;
         }
         .pager-size .size.on { background: #2d6cdf; color: #fff; }
+        .pager-jump { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7a92; }
+        .pager-jump input[type="number"] {
+            width: 58px;
+            padding: 5px 8px;
+            border: 1px solid #d5dced;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: center;
+        }
+        .summary {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            background: #f7f9fe;
+            border-radius: 8px;
+            padding: 11px 16px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #5a6a85;
+        }
+        .summary b { color: #2d6cdf; font-size: 15px; }
+        .summary .hint { color: #8b98ad; margin-left: auto; }
         .btn {
             display: inline-block;
             padding: 8px 16px;

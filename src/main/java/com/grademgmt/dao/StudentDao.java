@@ -66,6 +66,30 @@ public class StudentDao {
         return list;
     }
 
+    /**
+     * 查询全部班级名称（成绩列表的班级筛选下拉用）
+     */
+    public List<String> findAllClasses() {
+        String sql = "SELECT DISTINCT class_name FROM student WHERE class_name IS NOT NULL ORDER BY class_name";
+        List<String> list = new ArrayList<>();
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("查询班级列表失败：" + e.getMessage(), e);
+        } finally {
+            DBUtil.close(conn, ps, rs);
+        }
+        return list;
+    }
+
     private Student mapRow(ResultSet rs) throws Exception {
         Student s = new Student();
         s.setId(rs.getInt("id"));
