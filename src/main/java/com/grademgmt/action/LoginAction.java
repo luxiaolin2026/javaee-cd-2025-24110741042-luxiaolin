@@ -16,7 +16,7 @@ public class LoginAction extends ActionSupport {
 
     /** 登录角色：teacher 教师，student 学生 */
     private String role;
-    /** 登录账号：教师为工号，学生为学号 */
+    /** 登录账号：教师为工号，学生为姓名（也兼容学号） */
     private String username;
     private String password;
 
@@ -46,9 +46,9 @@ public class LoginAction extends ActionSupport {
             return "teacher";
         }
 
-        Student s = studentDao.findByNoAndPassword(account, password);
+        Student s = studentDao.findByAccountAndPassword(account, password);
         if (s == null) {
-            addActionError("学号或密码错误");
+            addActionError("学生姓名（或学号）与密码不匹配");
             return INPUT;
         }
         session.put("role", "student");

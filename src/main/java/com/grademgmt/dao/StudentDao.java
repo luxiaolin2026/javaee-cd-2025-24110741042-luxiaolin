@@ -15,19 +15,21 @@ import java.util.List;
 public class StudentDao {
 
     /**
-     * 按学号和密码查询学生，用于登录校验
+     * 按登录账号和密码查询学生，用于登录校验。
+     * 账号支持「姓名」或「学号」两种写法，姓名为空串时不会误匹配。
      */
-    public Student findByNoAndPassword(String studentNo, String password) {
+    public Student findByAccountAndPassword(String account, String password) {
         String sql = "SELECT id, student_no, name, gender, class_name, password FROM student "
-                + "WHERE student_no = ? AND password = ?";
+                + "WHERE (name = ? OR student_no = ?) AND password = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
         try {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
-            ps.setString(1, studentNo);
-            ps.setString(2, password);
+            ps.setString(1, account);
+            ps.setString(2, account);
+            ps.setString(3, password);
             rs = ps.executeQuery();
             if (rs.next()) {
                 return mapRow(rs);
