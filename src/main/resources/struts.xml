@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+        "http://struts.apache.org/dtds/struts-2.5.dtd">
+<struts>
+    <!-- 生产模式：关闭开发模式，异常由 web.xml 中的错误页统一提示 -->
+    <constant name="struts.devMode" value="false"/>
+    <!-- 统一 UTF-8 编码，避免表单中文乱码 -->
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+
+    <package name="grade" extends="struts-default" namespace="/">
+
+        <!-- 登录校验拦截器：未登录或角色不符时跳回登录页 -->
+        <interceptors>
+            <interceptor name="loginCheck" class="com.grademgmt.interceptor.LoginInterceptor"/>
+        </interceptors>
+
+        <!-- 拦截器返回 login 时统一跳转到登录页 -->
+        <global-results>
+            <result name="login">/index.jsp</result>
+        </global-results>
+
+        <!-- ========== 登录 / 退出 ========== -->
+        <action name="login" class="com.grademgmt.action.LoginAction">
+            <result name="teacher" type="redirectAction">
+                <param name="actionName">scoreList</param>
+            </result>
+            <result name="student" type="redirectAction">
+                <param name="actionName">myScore</param>
+            </result>
+            <result name="input">/index.jsp</result>
+        </action>
+
+        <action name="logout" class="com.grademgmt.action.LogoutAction">
+            <result name="success" type="redirect">/index.jsp</result>
+        </action>
+
+        <!-- ========== 教师端：成绩管理 ========== -->
+        <!-- 成绩列表（支持按课程筛选、按学号/姓名搜索） -->
+        <action name="scoreList" class="com.grademgmt.action.ScoreAction" method="list">
+            <interceptor-ref name="loginCheck">
+                <param name="role">teacher</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success">/teacher/scoreList.jsp</result>
+        </action>
+
+        <!-- 跳转到录入表单（新增时 id 为空，修改时带 id） -->
+        <action name="scoreAdd" class="com.grademgmt.action.ScoreAction" method="toAdd">
+            <interceptor-ref name="loginCheck">
+                <param name="role">teacher</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success">/teacher/scoreForm.jsp</result>
+            <result name="input">/teacher/scoreForm.jsp</result>
+        </action>
+
+        <!-- 保存成绩（新增或修改） -->
+        <action name="scoreSave" class="com.grademgmt.action.ScoreAction" method="save">
+            <interceptor-ref name="loginCheck">
+                <param name="role">teacher</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success" type="redirectAction">
+                <param name="actionName">scoreList</param>
+            </result>
+            <result name="input">/teacher/scoreForm.jsp</result>
+        </action>
+
+        <!-- 删除成绩 -->
+        <action name="scoreDelete" class="com.grademgmt.action.ScoreAction" method="delete">
+            <interceptor-ref name="loginCheck">
+                <param name="role">teacher</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success" type="redirectAction">
+                <param name="actionName">scoreList</param>
+            </result>
+        </action>
+
+        <!-- 统计：各课程平均分、及格率 -->
+        <action name="scoreStats" class="com.grademgmt.action.ScoreAction" method="stats">
+            <interceptor-ref name="loginCheck">
+                <param name="role">teacher</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success">/teacher/statistics.jsp</result>
+        </action>
+
+        <!-- ========== 学生端：查询本人成绩 ========== -->
+        <action name="myScore" class="com.grademgmt.action.StudentAction" method="myScores">
+            <interceptor-ref name="loginCheck">
+                <param name="role">student</param>
+            </interceptor-ref>
+            <interceptor-ref name="defaultStack"/>
+            <result name="success">/student/myScore.jsp</result>
+        </action>
+
+    </package>
+</struts>

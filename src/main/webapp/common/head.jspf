@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级学生成绩管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: #2d6cdf;
+            color: #fff;
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+        }
+        .topbar h1 { font-size: 18px; font-weight: 600; }
+        .topbar .nav { display: flex; gap: 8px; }
+        .topbar .nav a {
+            color: #eaf1ff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .topbar .nav a:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+        .topbar .user { font-size: 14px; display: flex; align-items: center; gap: 12px; }
+        .topbar .user a { color: #ffd9d9; text-decoration: none; }
+        .container { max-width: 1080px; margin: 28px auto; padding: 0 20px; }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 10px rgba(29, 45, 80, .08);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 17px;
+            margin-bottom: 18px;
+            padding-left: 10px;
+            border-left: 4px solid #2d6cdf;
+            line-height: 1.2;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        table thead th {
+            background: #eff4ff;
+            color: #345;
+            text-align: left;
+            padding: 11px 12px;
+            font-weight: 600;
+            border-bottom: 2px solid #dbe5f8;
+        }
+        table tbody td { padding: 10px 12px; border-bottom: 1px solid #edf0f5; }
+        table tbody tr:hover { background: #f9fbff; }
+        .pass { color: #1a9c5b; font-weight: 600; }
+        .fail { color: #d94b4b; font-weight: 600; }
+        .empty { text-align: center; color: #98a4b8; padding: 30px 0; }
+        table thead th a.sort { color: inherit; text-decoration: none; }
+        table thead th a.sort:hover { color: #2d6cdf; }
+        table thead th .arrow { font-size: 11px; color: #2d6cdf; margin-left: 2px; }
+        .pager {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #6b7a92;
+        }
+        .pager-links { display: flex; gap: 6px; }
+        .pager .is-disabled { pointer-events: none; opacity: .45; }
+        .pager-size .size {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 0 2px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #4a5a72;
+        }
+        .pager-size .size.on { background: #2d6cdf; color: #fff; }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            background: #2d6cdf;
+            color: #fff;
+        }
+        .btn:hover { background: #2459b8; }
+        .btn-sm { padding: 5px 11px; font-size: 13px; }
+        .btn-light { background: #eef2f9; color: #3b4a63; }
+        .btn-light:hover { background: #e0e7f3; }
+        .btn-danger { background: #fdeaea; color: #c93b3b; }
+        .btn-danger:hover { background: #fadbdb; }
+        .form-row { margin-bottom: 16px; }
+        .form-row label { display: block; font-size: 14px; margin-bottom: 6px; color: #4a5a72; }
+        .form-row input, .form-row select {
+            width: 100%;
+            max-width: 320px;
+            padding: 9px 12px;
+            border: 1px solid #d5dced;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-row input:focus, .form-row select:focus { border-color: #2d6cdf; }
+        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+        .toolbar input, .toolbar select {
+            padding: 8px 12px;
+            border: 1px solid #d5dced;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .msg-error {
+            background: #fdeaea;
+            color: #b93030;
+            border-left: 4px solid #e05c5c;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .msg-ok {
+            background: #e8f8ef;
+            color: #187a48;
+            border-left: 4px solid #2bb673;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .stat-box { background: #f7f9fe; border-radius: 8px; padding: 16px 18px; }
+        .stat-box .label { font-size: 13px; color: #6b7a92; }
+        .stat-box .value { font-size: 24px; font-weight: 700; color: #2d6cdf; margin-top: 6px; }
+        .errorMessage, .actionMessage {
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            background: #fdeaea;
+            color: #b93030;
+            border-left: 4px solid #e05c5c;
+        }
+        .actionMessage {
+            background: #e8f8ef;
+            color: #187a48;
+            border-left-color: #2bb673;
+        }
+        .errorMessage ul, .actionMessage ul { list-style: none; margin: 0; padding: 0; }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <h1>班级学生成绩管理系统</h1>
+    <c:if test="${not empty sessionScope.role}">
+        <nav class="nav">
+            <c:if test="${sessionScope.role == 'teacher'}">
+                <a href="${pageContext.request.contextPath}/scoreList.action">成绩列表</a>
+                <a href="${pageContext.request.contextPath}/scoreAdd.action">录入成绩</a>
+                <a href="${pageContext.request.contextPath}/scoreStats.action">成绩统计</a>
+            </c:if>
+            <c:if test="${sessionScope.role == 'student'}">
+                <a href="${pageContext.request.contextPath}/myScore.action">我的成绩</a>
+            </c:if>
+        </nav>
+        <div class="user">
+            <span>
+                <c:choose>
+                    <c:when test="${sessionScope.role == 'teacher'}">教师</c:when>
+                    <c:otherwise>学生</c:otherwise>
+                </c:choose>
+                ：${sessionScope.userName}（${sessionScope.userNo}）
+            </span>
+            <a href="${pageContext.request.contextPath}/logout.action">退出登录</a>
+        </div>
+    </c:if>
+</header>
+<div class="container">
